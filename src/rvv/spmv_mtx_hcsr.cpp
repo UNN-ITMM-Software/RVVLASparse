@@ -29,9 +29,9 @@ inline void HCSR_spmv_ker_crs_double(double alpha, const uint32_t* row_ptr, cons
         for (int j = row_ptr[i]; j < row_ptr[i + 1]; j += vlmax) {
             vl = __riscv_vsetvl_e64m1(row_ptr[i + 1] - j);
             vfloat64m1_t val = __riscv_vle64_v_f64m1(values + j, vl);
-            vuint16mf4_t index = __riscv_vle16_v_u16mf4(col_idx + j, vl); // reinterpret cast
-            vuint16mf4_t index_shift = __riscv_vsll_vx_u16mf4(index, 3, vl);
-            vfloat64m1_t b_ = __riscv_vloxei16_v_f64m1(b, index_shift, vl);
+            vuint16mf4_t index = __riscv_vle16_v_u16mf4(col_idx + j, vl);
+            vuint32mf2_t index_shift = __riscv_vsll_vx_u32mf2(__riscv_vzext_vf2_u32mf2(index, vl), 3, vl);
+            vfloat64m1_t b_ = __riscv_vloxei32_v_f64m1(b, index_shift, vl);
             res = __riscv_vfmacc_vv_f64m1_tu(res, val, b_, vl);
         }
         vl = __riscv_vsetvl_e64m1(vlmax);
@@ -53,9 +53,9 @@ inline void HCSR_spmv_ker_crs_float(float alpha, const uint32_t* row_ptr, const 
         for (int j = row_ptr[i]; j < row_ptr[i + 1]; j += vlmax) {
             vl = __riscv_vsetvl_e32m1(row_ptr[i + 1] - j);
             vfloat32m1_t val = __riscv_vle32_v_f32m1(values + j, vl);
-            vuint16mf2_t index = __riscv_vle16_v_u16mf2(col_idx + j, vl); // reinterpret cast
-            vuint16mf2_t index_shift = __riscv_vsll_vx_u16mf2(index, 2, vl);
-            vfloat32m1_t b_ = __riscv_vloxei16_v_f32m1(b, index_shift, vl);
+            vuint16mf2_t index = __riscv_vle16_v_u16mf2(col_idx + j, vl);
+            vuint32m1_t index_shift = __riscv_vsll_vx_u32m1(__riscv_vzext_vf2_u32m1(index, vl), 2, vl);
+            vfloat32m1_t b_ = __riscv_vloxei32_v_f32m1(b, index_shift, vl);
             res = __riscv_vfmacc_vv_f32m1_tu(res, val, b_, vl);
         }
         vl = __riscv_vsetvl_e32m1(vlmax);
